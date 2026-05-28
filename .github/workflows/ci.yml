@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ── Quality-Gate: läuft ohne Secrets, ist der PR-Blocker ─────────────────────
+  quality:
+    name: Typecheck · Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+
+  # ── Build: braucht Env (Build-Time-Queries + Modul-Load-Guards) ──────────────
+  # Erforderliche GitHub-Repository-Secrets (Settings → Secrets and variables → Actions):
+  #   NEXT_PUBLIC_SUPABASE_URL              (öffentliche Projekt-URL)
+  #   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY  (publishable Key)
+  #   SUPABASE_SECRET_KEY                   (service-role; Admin-Client-Pfade)
+  # Weitere projekt-spezifische Secrets (Stripe, Mailprovider, …) hier
+  # ergänzen und unter `env:` mappen.
+  build:
+    name: Build (Next.js)
+    runs-on: ubuntu-latest
+    needs: quality
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build

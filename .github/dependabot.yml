@@ -1,0 +1,53 @@
+# Automatisierte Dependency-Updates.
+# Dependabot ist nativ in GitHub – keine externe App-Installation nötig.
+# Zusätzlich im Repo aktivieren (Settings → Code security):
+#   • "Dependabot security updates" → schließt bekannte CVEs automatisch.
+#   • "Dependabot alerts" → meldet verwundbare Pakete.
+version: 2
+updates:
+  # ── JavaScript/TypeScript-Abhängigkeiten (pnpm-Workspace) ──────────────────
+  # Dependabot aktualisiert jede package.json einzeln und schreibt die gemeinsame
+  # pnpm-lock.yaml fort.
+  - package-ecosystem: "npm"
+    directories:
+      - "/"
+      - "/apps/web"
+      - "/packages/ui"
+      - "/packages/eslint-config"
+      - "/packages/typescript-config"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+    groups:
+      # Patch- + Minor-Updates gebündelt → wenige, risikoarme Sammel-PRs.
+      # Major-Updates bleiben EINZELN (Breaking Changes separat prüfen).
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # ── GitHub-Actions (CI-Workflows aktuell + sicher halten) ──────────────────
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    labels:
+      - "dependencies"
+      - "ci"
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

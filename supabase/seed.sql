@@ -1,0 +1,16 @@
+-- ============================================================================
+-- Dev-Seed (lokale Entwicklung).
+--
+-- Wird ausgeführt von: `supabase db reset` (lokal, Docker-basiert).
+-- NIEMALS in Produktion via `supabase db push`.
+--
+-- Aktuell leer — hier können Test-Tenants oder weitere Beispiel-Daten
+-- eingespielt werden. Beispiel-Skelett:
+--
+--   insert into public.tenant_users (email, display_name)
+--   values ('demo@example.com', 'Demo Nutzer');
+--
+-- Achtung: Tenant-User brauchen für realistischen Auth-Flow zusätzlich einen
+-- Eintrag in auth.users (über das Supabase-Dashboard oder die Admin-API anlegen)
+-- und die auth_user_id muss in tenant_users.auth_user_id gesetzt werden.
+-- ============================================================================

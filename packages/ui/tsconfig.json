@@ -1,0 +1,14 @@
+{
+  "extends": "@workspace/typescript-config/react-library.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "paths": {
+      "@workspace/ui/lib/utils": ["./src/lib/utils.ts"],
+      "@workspace/ui/components/*": ["./src/components/*"],
+      "@workspace/ui/hooks/*": ["./src/hooks/*"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}

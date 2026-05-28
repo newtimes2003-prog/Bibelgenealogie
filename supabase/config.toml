@@ -1,0 +1,212 @@
+# Supabase-Konfiguration für Bibelgenealogie (lokales CLI / db reset / db push).
+# Doku: https://supabase.com/docs/guides/local-development/cli/config
+project_id = "bibelgenealogie"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[api.tls]
+enabled = false
+
+[db]
+port = 54322
+shadow_port = 54320
+health_timeout = "2m"
+# Remote-Major-Version: `SHOW server_version;` im Supabase-SQL-Editor prüfen.
+major_version = 17
+
+[db.pooler]
+enabled = false
+port = 54329
+pool_mode = "transaction"
+default_pool_size = 20
+max_client_conn = 100
+
+[db.migrations]
+enabled = true
+schema_paths = []
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[db.network_restrictions]
+enabled = false
+allowed_cidrs = ["0.0.0.0/0"]
+allowed_cidrs_v6 = ["::/0"]
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://127.0.0.1"
+
+# Lokaler Mail-Catcher: Auth-Mails werden NICHT versendet, sondern unter
+# http://127.0.0.1:54324 inspizierbar.
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[storage.s3_protocol]
+enabled = true
+
+[storage.analytics]
+enabled = false
+max_namespaces = 5
+max_tables = 10
+max_catalogs = 2
+
+[storage.vector]
+enabled = false
+max_buckets = 10
+max_indexes = 5
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+# Alle App-URLs, auf die Auth-Mails verlinken dürfen.
+additional_redirect_urls = ["http://localhost:3000/**", "https://{{PROJECT_DOMAIN}}/**"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+enable_manual_linking = false
+minimum_password_length = 10
+password_requirements = "lower_upper_letters_digits"
+
+[auth.rate_limit]
+email_sent = 30
+sms_sent = 30
+anonymous_users = 30
+token_refresh = 150
+sign_in_sign_ups = 30
+token_verifications = 30
+web3 = 30
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+secure_password_change = false
+max_frequency = "1s"
+otp_length = 6
+otp_expiry = 3600
+
+# SMTP für Auth-Mails — derzeit DEAKTIVIERT.
+# Falls die App transaktionale Mails über einen externen Provider (z. B. Resend) versendet,
+# Auth-Mails (Bestätigung/Recovery) gehen lokal über den Inbucket (s. oben);
+# in der Cloud werden sie standardmäßig über Supabase-eigenen SMTP geliefert.
+# Für eigenen Versand: enabled = true und host/user/pass eintragen.
+# [auth.email.smtp]
+# enabled = false
+# host = ""
+# port = 465
+# user = ""
+# pass = "env(SMTP_PASS)"
+# admin_email = "noreply@{{PROJECT_DOMAIN}}"
+# sender_name = "Bibelgenealogie"
+
+# Custom HTML-Templates (Variablen: {{ .ConfirmationURL }}, {{ .Email }},
+# {{ .Token }}, {{ .SiteURL }}).
+[auth.email.template.confirmation]
+subject = "E-Mail-Adresse bestätigen – Bibelgenealogie"
+content_path = "./templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Passwort zurücksetzen – Bibelgenealogie"
+content_path = "./templates/recovery.html"
+
+[auth.email.template.invite]
+subject = "Du wurdest zu Bibelgenealogie eingeladen"
+content_path = "./templates/invite.html"
+
+[auth.email.notification.password_changed]
+enabled = true
+subject = "Dein Passwort wurde geändert – Bibelgenealogie"
+content_path = "./templates/password_changed.html"
+
+[auth.sms]
+enable_signup = false
+enable_confirmations = false
+template = "Your code is {{ .Code }}"
+max_frequency = "5s"
+
+[auth.sms.twilio]
+enabled = false
+account_sid = ""
+message_service_sid = ""
+auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+
+[auth.mfa]
+max_enrolled_factors = 10
+
+# Bei eigenständigem TOTP (z. B. via `otpauth` direkt gegen tenant_users) bleibt Supabase-MFA aus.
+[auth.mfa.totp]
+enroll_enabled = false
+verify_enabled = false
+
+[auth.mfa.phone]
+enroll_enabled = false
+verify_enabled = false
+otp_length = 6
+template = "Your code is {{ .Code }}"
+max_frequency = "5s"
+
+# Google OAuth — Login via Google.
+# Setze GOOGLE_CLIENT_ID + Secret in .env.local (lokales CLI liest sie nicht
+# automatisch; im Cloud-Dashboard direkt konfigurieren).
+[auth.external.google]
+enabled = false
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"
+redirect_uri = ""
+skip_nonce_check = false
+
+[auth.web3.solana]
+enabled = false
+
+[auth.third_party.firebase]
+enabled = false
+
+[auth.third_party.auth0]
+enabled = false
+
+[auth.third_party.aws_cognito]
+enabled = false
+
+[auth.third_party.clerk]
+enabled = false
+
+[auth.oauth_server]
+enabled = false
+authorization_url_path = "/oauth/consent"
+allow_dynamic_registration = false
+
+[edge_runtime]
+enabled = true
+policy = "per_worker"
+inspector_port = 8083
+deno_version = 2
+
+[analytics]
+enabled = true
+port = 54327
+backend = "postgres"
+
+[experimental]
+orioledb_version = ""
+s3_host = "env(S3_HOST)"
+s3_region = "env(S3_REGION)"
+s3_access_key = "env(S3_ACCESS_KEY)"
+s3_secret_key = "env(S3_SECRET_KEY)"

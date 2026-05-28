@@ -1,0 +1,3 @@
+# migrations_archive/ — historische Migrationen.
+# Wird vom Supabase-CLI NICHT angewandt (liegt außerhalb von supabase/migrations/).
+# Siehe docs/migrations.md.

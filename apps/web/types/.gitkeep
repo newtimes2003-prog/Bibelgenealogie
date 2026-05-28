@@ -1,0 +1,4 @@
+# Generierte Supabase-Typen landen hier als `database.types.ts`
+# (erzeugt durch `pnpm gen:types` bzw. via `predev`-Hook).
+# Bis zum ersten Lauf existiert sie nicht — `lib/supabase/{server,client}.ts`
+# und `lib/auth.ts` werden Typecheck-Fehler werfen, bis sie generiert wurde.
